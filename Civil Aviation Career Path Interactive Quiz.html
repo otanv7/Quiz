@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Civil Aviation Career Path — Interactive Quiz</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Tone.js for procedural aviation sound feedback (no external audio URLs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle animations and scrollbar polish */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+    /* Prevent horizontal overflow on small screens */
+    body {
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200">
+  <!-- Main App Container -->
+  <div class="max-w-5xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- Top Navigation & System Controls Bar -->
+    <header class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-6 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand / Header -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+            <!-- Inline SVG Airplane Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Civil Aviation Flight Quiz
+              </h1>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">
+                Units 1–10 • Easy Mode
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Career Path Book 2 • 20 Essential Aviation Questions
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Toggles for Built-in Systems -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- System 1: Timer Toggle -->
+          <button id="toggleTimerBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5" title="Toggle Flight Timer">
+            <span>⏱️</span>
+            <span id="timerDisplay">00:00</span>
+          </button>
+
+          <!-- System 2: Sound Effects Toggle -->
+          <button id="toggleSoundBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5" title="Toggle Cockpit Sound FX">
+            <span id="soundIcon">🔊</span>
+            <span class="hidden sm:inline">Sound On</span>
+          </button>
+
+          <!-- System 3: Pilot Study Deck / Glossary Drawer Button -->
+          <button id="openGlossaryBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition flex items-center gap-1.5">
+            <span>📘</span>
+            <span>Flight Manual</span>
+          </button>
+
+          <!-- System 4: Theme Switcher (Light / Dark Cockpit Mode) -->
+          <button id="toggleThemeBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5" title="Switch Day/Night Cockpit Theme">
+            <span id="themeIcon">🌙</span>
+            <span class="hidden sm:inline" id="themeLabel">Night Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Bar: Score, Streak, Filter, and Progress -->
+      <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <!-- Live Telemetry Stats -->
+        <div class="md:col-span-6 flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-semibold">
+            Score: <span id="scoreDisplay">0</span> / <span id="totalCountDisplay">20</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-semibold">
+            🔥 Streak: <span id="streakDisplay">0</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-semibold">
+            Rank: <span id="rankDisplay">Cadet</span>
+          </div>
+        </div>
+
+        <!-- System 5: Unit Filter & Practice Mode Controls -->
+        <div class="md:col-span-6 flex flex-wrap items-center md:justify-end gap-2">
+          <label for="unitFilter" class="sr-only">Filter by Unit</label>
+          <select id="unitFilter" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="all">All Units (20 Questions)</option>
+            <option value="1">Unit 1: Air Traffic Control</option>
+            <option value="2">Unit 2: Flight Plans</option>
+            <option value="3">Unit 3: Weather Conditions</option>
+            <option value="4">Unit 4: Preflight Check</option>
+            <option value="5">Unit 5: Weather Reports</option>
+            <option value="6">Unit 6: Taxiing</option>
+            <option value="7">Unit 7: Takeoff</option>
+            <option value="8">Unit 8: Climbing</option>
+            <option value="9">Unit 9: Control Systems</option>
+            <option value="10">Unit 10: Cruising</option>
+          </select>
+
+          <button id="shuffleBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+            🔀 Shuffle
+          </button>
+
+          <button id="resetQuizBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/70 transition">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4">
+        <div class="flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+          <span id="progressLabel">Question 1 of 20</span>
+          <span id="percentLabel">0% Completed</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Quiz Workspace -->
+    <main id="quizWorkspace">
+      <!-- Question Card -->
+      <section id="questionCard" class="animate-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-8">
+        <!-- Unit Badge & Bookmark Action -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span id="unitBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200">
+            Unit 1: Air Traffic Control
+          </span>
+          <div class="flex items-center gap-2">
+            <button id="hintBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition">
+              💡 Need a Hint?
+            </button>
+            <button id="bookmarkBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              ☆ Flag
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-4">
+          Loading question...
+        </h2>
+
+        <!-- Collapsible Hint Box -->
+        <div id="hintBox" class="hidden mb-5 p-3.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+          <span class="font-bold">Co-Pilot Tip:</span> <span id="hintText"></span>
+        </div>
+
+        <!-- Answer Options Grid -->
+        <div id="optionsContainer" class="grid grid-cols-1 gap-3">
+          <!-- Options injected via JS -->
+        </div>
+
+        <!-- Instant Explanation Box -->
+        <div id="feedbackBox" class="hidden mt-6 p-4 rounded-2xl border text-sm leading-relaxed">
+          <div class="flex items-start gap-3">
+            <span id="feedbackIcon" class="text-xl shrink-0">✅</span>
+            <div>
+              <p id="feedbackTitle" class="font-bold text-base mb-1">Correct!</p>
+              <p id="feedbackExplanation" class="text-slate-700 dark:text-slate-300"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Controls -->
+        <div class="mt-7 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <button id="prevBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            ← Previous
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="finishBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              🏁 Finish & View Report
+            </button>
+            <button id="nextBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+              Next Question →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Question Navigator Grid (Quick Jump + Flagged Status) -->
+      <section class="mt-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Flight Checkpoints (Click to Jump)
+          </h3>
+          <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Correct</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Wrong</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Flagged</span>
+          </div>
+        </div>
+        <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+          <!-- Question pills injected via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Final Flight Debrief / Results Screen (Hidden until finished) -->
+    <section id="resultsScreen" class="hidden animate-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 sm:p-8">
+      <div class="text-center max-w-xl mx-auto">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-md mb-4">
+          🏆
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          Flight Debrief Complete!
+        </h2>
+        <p id="finalSummaryText" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+          You completed the Civil Aviation Career Path assessment.
+        </p>
+
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Final Score</div>
+            <div id="finalScoreStat" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0/20</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Accuracy</div>
+            <div id="finalAccuracyStat" class="text-xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5">0%</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Best Streak</div>
+            <div id="finalStreakStat" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Flight Time</div>
+            <div id="finalTimeStat" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">00:00</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap justify-center gap-3 mb-8">
+          <button id="reviewIncorrectBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
+            🔍 Practice Missed Questions
+          </button>
+          <button id="copyReportBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+            📋 Copy Score Report
+          </button>
+          <button id="restartFromResultsBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+            🔄 Fly Again (Reset)
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Answer Key Review List -->
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-6">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-4">
+          Complete Question & Answer Review
+        </h3>
+        <div id="reviewListContainer" class="space-y-3">
+          <!-- Review items injected via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- System 3 Modal: Pilot Flight Manual & Vocabulary Study Deck -->
+    <div id="glossaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl animate-card">
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">📘 Pilot Flight Manual (Units 1–10)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Quick reference definitions from Career Path Book 2</p>
+          </div>
+          <button id="closeGlossaryBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold">
+            ✕
+          </button>
+        </div>
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-3" id="glossaryContent">
+          <!-- Glossary cards injected via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Notification Toast (Replaces alert() safely) -->
+    <div id="toastMessage" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg transition-all">
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. QUIZ DATASET (20 Easy Questions across Units 1–10, 2 per Unit)
+    // =========================================================================
+    const ALL_QUESTIONS = [
+      // Unit 1: Air Traffic Control
+      {
+        id: 1,
+        unit: 1,
+        unitName: "Unit 1: Air Traffic Control",
+        question: "What does an air traffic controller look at to stay up-to-date with local air traffic?",
+        options: ["Radar", "A luggage scale", "A ticket machine", "A cabin menu"],
+        correctIndex: 0,
+        hint: "It uses radio waves to detect aircraft distance and direction.",
+        explanation: "Controllers study radar to stay up-to-date with local air traffic and monitor aircraft positions safely."
+      },
+      {
+        id: 2,
+        unit: 1,
+        unitName: "Unit 1: Air Traffic Control",
+        question: "What do air traffic controllers draft to give local pilots helpful information?",
+        options: ["NOTAMs", "Boarding passes", "Seat maps", "Duty-free lists"],
+        correctIndex: 0,
+        hint: "It stands for Notices to Airmen / Air Missions.",
+        explanation: "Controllers draft NOTAMs to provide local pilots with important informational advisories."
+      },
+      // Unit 2: Flight Plans
+      {
+        id: 3,
+        unit: 2,
+        unitName: "Unit 2: Flight Plans",
+        question: "In Flight Plan #783 (SkyBus Flight #345), what is the burn-off rate of fuel per minute?",
+        options: ["200 pounds", "20 pounds", "2,000 pounds", "12,000 pounds"],
+        correctIndex: 0,
+        hint: "12,000 pounds per hour divided by 60 minutes.",
+        explanation: "Flight Plan #783 lists fuel burn-off at 200 pounds per minute (which equals 12,000 pounds per hour)."
+      },
+      {
+        id: 4,
+        unit: 2,
+        unitName: "Unit 2: Flight Plans",
+        question: "What does 'payload' mean in Unit 2?",
+        options: [
+          "The total weight of passengers, baggage, cargo, or mission equipment",
+          "The color of the airplane's wings",
+          "The number of seats in the airport lounge",
+          "The speed of the wind on the ground"
+        ],
+        correctIndex: 0,
+        hint: "Think about everything the airplane carries on board.",
+        explanation: "Payload is the total weight of passengers, baggage, cargo, or mission equipment an airplane carries."
+      },
+      // Unit 3: Weather Conditions
+      {
+        id: 5,
+        unit: 3,
+        unitName: "Unit 3: Weather Conditions",
+        question: "According to Unit 3, higher outside temperatures lead to _______.",
+        options: [
+          "sparser air, less lift, and longer takeoff runs",
+          "denser air, more lift, and shorter takeoff runs",
+          "no change in lift or takeoff distance",
+          "shorter runways automatically"
+        ],
+        correctIndex: 0,
+        hint: "Warm air has air molecules spread farther apart.",
+        explanation: "Higher temperatures create sparser air molecules, producing less lift and requiring longer takeoff runs."
+      },
+      {
+        id: 6,
+        unit: 3,
+        unitName: "Unit 3: Weather Conditions",
+        question: "What unit is commonly used to measure wind speed in aviation?",
+        options: ["Knots", "Liters", "Decibels", "Volts"],
+        correctIndex: 0,
+        hint: "1 unit equals roughly 1.852 km/h (nautical miles per hour).",
+        explanation: "Wind speed in aviation is measured in knots (nautical miles per hour) or meters per second."
+      },
+      // Unit 4: Preflight Check
+      {
+        id: 7,
+        unit: 4,
+        unitName: "Unit 4: Preflight Check",
+        question: "What is a 'cockpit check'?",
+        options: [
+          "A systematic check of flight instruments, controls, switches, and systems",
+          "Counting passenger bags at check-in",
+          "Cleaning windows in the terminal",
+          "Selling snacks to travelers"
+        ],
+        correctIndex: 0,
+        hint: "Pilots perform this inspection inside the flight deck before departure.",
+        explanation: "A cockpit check is a systematic inspection of an airplane's flight instruments, controls, switches, and systems."
+      },
+      {
+        id: 8,
+        unit: 4,
+        unitName: "Unit 4: Preflight Check",
+        question: "In the SkyBus 357 preflight notes, what problem was found on the turbojet?",
+        options: [
+          "One fan blade was slightly bent",
+          "All tires were missing",
+          "The cabin doors would not close",
+          "The flight plan was lost"
+        ],
+        correctIndex: 0,
+        hint: "It was discovered during the external walk-around inspection.",
+        explanation: "During the walk-around, the pilot noticed one fan blade on the turbojet was slightly bent and needed immediate maintenance."
+      },
+      // Unit 5: Weather Reports
+      {
+        id: 9,
+        unit: 5,
+        unitName: "Unit 5: Weather Reports",
+        question: "What is 'runway contamination'?",
+        options: [
+          "Substances like standing water, slush, snow, or ice covering a runway",
+          "Paint lines that show where to park",
+          "Lights along the side of a taxiway",
+          "A weather forecast for next year"
+        ],
+        correctIndex: 0,
+        hint: "It reduces friction between the airplane's tires and the pavement.",
+        explanation: "Runway contamination occurs when standing water, slush, snow, ice, or oil covers a runway and reduces tire-to-surface friction."
+      },
+      {
+        id: 10,
+        unit: 5,
+        unitName: "Unit 5: Weather Reports",
+        question: "What happens when an airplane 'hydroplanes' on a wet runway?",
+        options: [
+          "A layer of water, slush, or snow lifts tires off the pavement and reduces braking and steering control",
+          "The plane flies higher into space",
+          "The engines turn off automatically",
+          "The tires become warmer and stick tighter to the road"
+        ],
+        correctIndex: 0,
+        hint: "A water wedge builds up underneath the spinning tires.",
+        explanation: "Hydroplaning happens when water, slush, or snow lifts the tires off the pavement, causing a sharp loss of braking and steering control."
+      },
+      // Unit 6: Taxiing
+      {
+        id: 11,
+        unit: 6,
+        unitName: "Unit 6: Taxiing",
+        question: "Which vehicle pushes an airplane backward from its parking gate during 'pushback'?",
+        options: ["A tug (or tractor)", "A fire truck", "A baggage cart", "A fuel tanker"],
+        correctIndex: 0,
+        hint: "It is a low-profile airport ground vehicle attached near the nosewheel.",
+        explanation: "A pushback tug (or tractor) pushes an airplane backward away from its parking gate so it can face forward and taxi."
+      },
+      {
+        id: 12,
+        unit: 6,
+        unitName: "Unit 6: Taxiing",
+        question: "What is 'taxiing'?",
+        options: [
+          "Moving an airplane on the ground under its own engine power",
+          "Flying high above the clouds",
+          "Loading bags into the cargo hold",
+          "Refueling the plane at the gate"
+        ],
+        correctIndex: 0,
+        hint: "It happens on taxiways between the gate and the runway.",
+        explanation: "Taxiing is the controlled movement of an airplane on the ground under its own engine power."
+      },
+      // Unit 7: Takeoff
+      {
+        id: 13,
+        unit: 7,
+        unitName: "Unit 7: Takeoff",
+        question: "What is a 'holding point'?",
+        options: [
+          "A marked spot on a taxiway where a plane stops and waits before entering or crossing an active runway",
+          "The place where passengers wait for luggage",
+          "The highest altitude of a flight",
+          "A room where pilots sleep"
+        ],
+        correctIndex: 0,
+        hint: "Pilots wait here until Air Traffic Control clears them onto the runway.",
+        explanation: "A holding point is a marked spot on an airport taxiway where an airplane must stop and wait before entering or crossing an active runway."
+      },
+      {
+        id: 14,
+        unit: 7,
+        unitName: "Unit 7: Takeoff",
+        question: "According to the takeoff summary, when should landing gear retraction be completed?",
+        options: [
+          "Before exceeding V_LO",
+          "Only after landing",
+          "While parked at the gate",
+          "Before starting the engines"
+        ],
+        correctIndex: 0,
+        hint: "V_LO is the maximum landing gear operating speed.",
+        explanation: "After leaving the ground at V_R in Segment 1, pilots must complete landing gear retraction before exceeding V_LO."
+      },
+      // Unit 8: Climbing
+      {
+        id: 15,
+        unit: 8,
+        unitName: "Unit 8: Climbing",
+        question: "Why do busy airports often use a 'tunnel departure' climb restriction?",
+        options: [
+          "To keep outgoing flights from colliding with inbound flights",
+          "To land planes underground",
+          "To stop planes from using engines",
+          "To turn off cabin lights"
+        ],
+        correctIndex: 0,
+        hint: "It separates arriving and departing air traffic safely.",
+        explanation: "In busy airports, a tunnel departure climb restriction prevents outgoing flights from colliding with inbound flights."
+      },
+      {
+        id: 16,
+        unit: 8,
+        unitName: "Unit 8: Climbing",
+        question: "Which climb method is also known as 'time to altitude'?",
+        options: ["Best rate of climb", "Pushback", "Taxiing", "Hydroplaning"],
+        correctIndex: 0,
+        hint: "Pilots use it when they need to reach a high altitude fairly quickly.",
+        explanation: "Best rate of climb gives the fastest altitude gain per unit of time and is also called time to altitude."
+      },
+      // Unit 9: Control Systems
+      {
+        id: 17,
+        unit: 9,
+        unitName: "Unit 9: Control Systems",
+        question: "Which control system uses electrical signals and helps avoid heavy hydraulic equipment in lighter aircraft?",
+        options: [
+          "Fly-by-wire control systems",
+          "Paper map systems",
+          "Towing systems",
+          "Luggage belt systems"
+        ],
+        correctIndex: 0,
+        hint: "Wires carry electronic control inputs instead of bulky hydraulic pumps.",
+        explanation: "Fly-by-wire control systems are electrical systems that eliminate the need for bulky pumps and heavy hydraulic equipment."
+      },
+      {
+        id: 18,
+        unit: 9,
+        unitName: "Unit 9: Control Systems",
+        question: "What is a 'circuit' around a runway?",
+        options: [
+          "A rectangular flight path around a runway for takeoff, landing, or approach practice",
+          "A battery inside the cockpit",
+          "A line of passengers at security",
+          "A map of airport shops"
+        ],
+        correctIndex: 0,
+        hint: "It includes Take-Off, Crosswind, Downwind, Base, and Final legs.",
+        explanation: "A circuit is a rectangular flight path around a runway that planes fly to take off, land, or practice approaches safely."
+      },
+      // Unit 10: Cruising
+      {
+        id: 19,
+        unit: 10,
+        unitName: "Unit 10: Cruising",
+        question: "What is 'optimum altitude'?",
+        options: [
+          "The pressure altitude where an airplane gets the best fuel efficiency",
+          "The lowest possible altitude over trees",
+          "The height of the control tower",
+          "The altitude used only for parking"
+        ],
+        correctIndex: 0,
+        hint: "As an airliner burns fuel and gets lighter, this ideal height increases.",
+        explanation: "Optimum altitude is the pressure altitude where an airplane achieves its best fuel efficiency."
+      },
+      {
+        id: 20,
+        unit: 10,
+        unitName: "Unit 10: Cruising",
+        question: "In straight-and-level steady cruise, which force balances Lift and which balances Thrust?",
+        options: [
+          "Lift = Weight and Thrust = Drag",
+          "Lift = Drag and Thrust = Weight",
+          "Neither force is balanced",
+          "Only gravity acts on the plane"
+        ],
+        correctIndex: 0,
+        hint: "Upward force equals downward force; forward force equals backward force.",
+        explanation: "In steady straight-and-level cruise, Lift equals Weight and Thrust equals Drag."
+      }
+    ];
+
+    // Pilot Flight Manual Vocabulary Data (for System 3: Interactive Study Deck)
+    const GLOSSARY_ITEMS = [
+      { unit: "Unit 1", term: "Radar & Traffic", def: "Radar uses radio waves to detect objects and measure distance/direction so controllers can manage moving aircraft traffic safely." },
+      { unit: "Unit 2", term: "Airways Routing & Payload", def: "Airways routing follows designated corridors in the sky. Payload is the total weight of passengers, baggage, and cargo." },
+      { unit: "Unit 3", term: "Temperature & Wind Speed", def: "Higher temperatures thin the air (less lift, longer takeoff). Wind speed is measured in knots (1 knot ≈ 1.852 km/h)." },
+      { unit: "Unit 4", term: "Cockpit & Emergency Checks", def: "Systematic inspections of flight instruments, controls, and onboard safety gear before departure." },
+      { unit: "Unit 5", term: "Hydroplane & Contamination", def: "Water, slush, snow, or ice on a runway reduces friction and can lift tires off the pavement (hydroplaning)." },
+      { unit: "Unit 6", term: "Pushback & Taxi", def: "A tug pushes the aircraft backward from the gate (pushback); the aircraft then moves on the ground under its own engine power (taxi)." },
+      { unit: "Unit 7", term: "Takeoff & Holding Point", def: "Pilots wait at a taxiway holding point until cleared by ATC, then accelerate through V1, VR, and V2 for takeoff." },
+      { unit: "Unit 8", term: "Climb Methods & Best Rate", def: "Pilots choose steep angles to clear obstacles or best rate of climb (time to altitude) for fastest vertical gain." },
+      { unit: "Unit 9", term: "Control Systems & Circuit", def: "Fly-by-wire uses electrical signals; mechanical backups ensure redundancy. A circuit is a rectangular pattern around a runway." },
+      { unit: "Unit 10", term: "Cruise & Optimum Altitude", def: "Level flight between climb and descent where Lift = Weight, Thrust = Drag, and optimum altitude maximizes fuel efficiency." }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE (System 5: Auto-Save & Persistence)
+    // =========================================================================
+    const STORAGE_KEY = "civil_aviation_quiz_state_v1";
+
+    let state = {
+      activeQuestions: [...ALL_QUESTIONS],
+      currentIndex: 0,
+      answers: {},       // { [questionId]: selectedOptionIndex }
+      flagged: {},       // { [questionId]: true }
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      elapsedSeconds: 0,
+      timerRunning: true,
+      soundEnabled: true,
+      darkMode: false,
+      selectedUnit: "all"
+    };
+
+    // Load saved progress safely from localStorage
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          state.answers = parsed.answers || {};
+          state.flagged = parsed.flagged || {};
+          state.score = parsed.score || 0;
+          state.streak = parsed.streak || 0;
+          state.bestStreak = parsed.bestStreak || 0;
+          state.elapsedSeconds = parsed.elapsedSeconds || 0;
+          state.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
+          state.darkMode = !!parsed.darkMode;
+          state.currentIndex = Math.min(parsed.currentIndex || 0, state.activeQuestions.length - 1);
+        }
+      } catch (err) {
+        console.warn("Could not load saved state:", err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          answers: state.answers,
+          flagged: state.flagged,
+          score: state.score,
+          streak: state.streak,
+          bestStreak: state.bestStreak,
+          elapsedSeconds: state.elapsedSeconds,
+          soundEnabled: state.soundEnabled,
+          darkMode: state.darkMode,
+          currentIndex: state.currentIndex
+        }));
+      } catch (err) {
+        console.warn("Could not save state:", err);
+      }
+    }
+
+    // =========================================================================
+    // 3. SYSTEM 2: PROCEDURAL COCKPIT AUDIO (Tone.js)
+    // =========================================================================
+    let synth = null;
+    async function playTone(type) {
+      if (!state.soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (Tone.context.state !== "running") {
+          await Tone.start();
+        }
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          synth.volume.value = -10;
+        }
+        const now = Tone.now();
+        if (type === "correct") {
+          // Pleasant two-note cockpit chime
+          synth.triggerAttackRelease("E5", "16n", now);
+          synth.triggerAttackRelease("G#5", "8n", now + 0.09);
+        } else if (type === "wrong") {
+          // Gentle low alert tone
+          synth.triggerAttackRelease("C3", "8n", now);
+        } else if (type === "click") {
+          synth.triggerAttackRelease("A4", "32n", now);
+        } else if (type === "complete") {
+          synth.triggerAttackRelease(["C5", "E5", "G5"], "4n", now);
+        }
+      } catch (e) {
+        // Ignore audio errors if browser blocks autoplay
+      }
+    }
+
+    // =========================================================================
+    // 4. SYSTEM 1: LIVE FLIGHT TIMER & RANK TELEMETRY
+    // =========================================================================
+    function formatTime(totalSecs) {
+      const mins = String(Math.floor(totalSecs / 60)).padStart(2, "0");
+      const secs = String(totalSecs % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    setInterval(() => {
+      if (state.timerRunning && document.getElementById("resultsScreen").classList.contains("hidden")) {
+        state.elapsedSeconds += 1;
+        document.getElementById("timerDisplay").textContent = formatTime(state.elapsedSeconds);
+        if (state.elapsedSeconds % 5 === 0) saveState();
+      }
+    }, 1000);
+
+    function getPilotRank(score, total) {
+      if (total === 0) return "Cadet";
+      const pct = (score / total) * 100;
+      if (pct >= 90) return "Senior Captain";
+      if (pct >= 75) return "First Officer";
+      if (pct >= 50) return "Flight Officer";
+      return "Student Pilot";
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING & INTERACTION LOGIC
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById("toastMessage");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2600);
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      const icon = document.getElementById("themeIcon");
+      const label = document.getElementById("themeLabel");
+      if (state.darkMode) {
+        htmlEl.classList.add("dark");
+        icon.textContent = "☀️";
+        label.textContent = "Day Mode";
+      } else {
+        htmlEl.classList.remove("dark");
+        icon.textContent = "🌙";
+        label.textContent = "Night Mode";
+      }
+    }
+
+    function updateTelemetryBar() {
+      const total = state.activeQuestions.length;
+      const answeredCount = state.activeQuestions.filter(q => state.answers[q.id] !== undefined).length;
+      const correctCount = state.activeQuestions.filter(q => state.answers[q.id] === q.correctIndex).length;
+
+      state.score = correctCount;
+      document.getElementById("scoreDisplay").textContent = correctCount;
+      document.getElementById("totalCountDisplay").textContent = total;
+      document.getElementById("streakDisplay").textContent = state.streak;
+      document.getElementById("rankDisplay").textContent = getPilotRank(correctCount, total);
+
+      const currentHuman = total > 0 ? state.currentIndex + 1 : 0;
+      const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+
+      document.getElementById("progressLabel").textContent = `Question ${currentHuman} of ${total}`;
+      document.getElementById("percentLabel").textContent = `${pct}% Completed`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderQuestionGrid() {
+      const grid = document.getElementById("questionGrid");
+      grid.innerHTML = "";
+
+      state.activeQuestions.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const userAns = state.answers[q.id];
+        const isCurrent = idx === state.currentIndex;
+        const isFlagged = !!state.flagged[q.id];
+
+        let styleClass = "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+        if (userAns !== undefined) {
+          if (userAns === q.correctIndex) {
+            styleClass = "bg-emerald-500 text-white border-emerald-600";
+          } else {
+            styleClass = "bg-rose-500 text-white border-rose-600";
+          }
+        }
+        if (isCurrent) {
+          styleClass += " ring-2 ring-sky-500 ring-offset-2 dark:ring-offset-slate-900 font-extrabold";
+        }
+
+        btn.className = `relative py-2 rounded-xl text-xs font-bold border transition hover:scale-105 ${styleClass}`;
+        btn.textContent = idx + 1;
+
+        if (isFlagged) {
+          const dot = document.createElement("span");
+          dot.className = "absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white dark:border-slate-900";
+          btn.appendChild(dot);
+        }
+
+        btn.addEventListener("click", () => {
+          playTone("click");
+          state.currentIndex = idx;
+          renderCurrentQuestion();
+          saveState();
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCurrentQuestion() {
+      const total = state.activeQuestions.length;
+      if (total === 0) return;
+
+      const q = state.activeQuestions[state.currentIndex];
+      const userAns = state.answers[q.id];
+      const isAnswered = userAns !== undefined;
+
+      // Update Header Info
+      document.getElementById("unitBadge").textContent = q.unitName;
+      document.getElementById("questionText").textContent = `${state.currentIndex + 1}. ${q.question}`;
+
+      // Reset Hint Box
+      const hintBox = document.getElementById("hintBox");
+      hintBox.classList.add("hidden");
+      document.getElementById("hintText").textContent = q.hint;
+
+      // Update Bookmark / Flag Button
+      const bookmarkBtn = document.getElementById("bookmarkBtn");
+      if (state.flagged[q.id]) {
+        bookmarkBtn.textContent = "★ Flagged";
+        bookmarkBtn.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 transition";
+      } else {
+        bookmarkBtn.textContent = "☆ Flag";
+        bookmarkBtn.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+      }
+
+      // Render Answer Choices
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isAnswered;
+
+        let cardStyle = "bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-sky-400 dark:hover:border-sky-500 hover:bg-sky-50/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100";
+        let badgeStyle = "bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600";
+        let statusTag = "";
+
+        if (isAnswered) {
+          if (optIdx === q.correctIndex) {
+            cardStyle = "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-950 dark:text-emerald-100";
+            badgeStyle = "bg-emerald-500 text-white border-emerald-500";
+            statusTag = `<span class="ml-auto text-xs font-bold text-emerald-600 dark:text-emerald-400">✓ Correct</span>`;
+          } else if (optIdx === userAns) {
+            cardStyle = "bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-950 dark:text-rose-100";
+            badgeStyle = "bg-rose-500 text-white border-rose-500";
+            statusTag = `<span class="ml-auto text-xs font-bold text-rose-600 dark:text-rose-400">✗ Your Choice</span>`;
+          } else {
+            cardStyle = "bg-slate-50/50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-60";
+          }
+        }
+
+        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-center gap-3.5 ${cardStyle}`;
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl border flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeStyle}">
+            ${letters[optIdx]}
+          </span>
+          <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+          ${statusTag}
+        `;
+
+        btn.addEventListener("click", () => handleAnswerSelect(q, optIdx));
+        optionsContainer.appendChild(btn);
+      });
+
+      // Show or Hide Feedback Explanation
+      const feedbackBox = document.getElementById("feedbackBox");
+      if (isAnswered) {
+        const isCorrect = userAns === q.correctIndex;
+        feedbackBox.classList.remove("hidden");
+        if (isCorrect) {
+          feedbackBox.className = "mt-6 p-4 rounded-2xl border bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-sm leading-relaxed";
+          document.getElementById("feedbackIcon").textContent = "✅";
+          document.getElementById("feedbackTitle").textContent = "Cleared for Takeoff! Correct Answer.";
+          document.getElementById("feedbackTitle").className = "font-bold text-base mb-1 text-emerald-800 dark:text-emerald-300";
+        } else {
+          feedbackBox.className = "mt-6 p-4 rounded-2xl border bg-rose-50/80 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/70 text-sm leading-relaxed";
+          document.getElementById("feedbackIcon").textContent = "⚠️";
+          document.getElementById("feedbackTitle").textContent = `Not Quite — Correct Answer: ${letters[q.correctIndex]}) ${q.options[q.correctIndex]}`;
+          document.getElementById("feedbackTitle").className = "font-bold text-base mb-1 text-rose-800 dark:text-rose-300";
+        }
+        document.getElementById("feedbackExplanation").textContent = q.explanation;
+      } else {
+        feedbackBox.classList.add("hidden");
+      }
+
+      // Navigation Button States
+      document.getElementById("prevBtn").disabled = state.currentIndex === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      if (state.currentIndex === total - 1) {
+        nextBtn.textContent = "Finish Quiz 🏁";
+      } else {
+        nextBtn.textContent = "Next Question →";
+      }
+
+      updateTelemetryBar();
+      renderQuestionGrid();
+    }
+
+    function handleAnswerSelect(question, chosenIndex) {
+      if (state.answers[question.id] !== undefined) return;
+
+      state.answers[question.id] = chosenIndex;
+      const isCorrect = chosenIndex === question.correctIndex;
+
+      if (isCorrect) {
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        playTone("correct");
+      } else {
+        state.streak = 0;
+        playTone("wrong");
+      }
+
+      saveState();
+      renderCurrentQuestion();
+    }
+
+    // =========================================================================
+    // 6. RESULTS REPORT & REVIEW SCREEN
+    // =========================================================================
+    function showResultsScreen() {
+      playTone("complete");
+      document.getElementById("quizWorkspace").classList.add("hidden");
+      const resultsScreen = document.getElementById("resultsScreen");
+      resultsScreen.classList.remove("hidden");
+
+      const total = state.activeQuestions.length;
+      const correct = state.activeQuestions.filter(q => state.answers[q.id] === q.correctIndex).length;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const rank = getPilotRank(correct, total);
+
+      document.getElementById("finalScoreStat").textContent = `${correct}/${total}`;
+      document.getElementById("finalAccuracyStat").textContent = `${pct}%`;
+      document.getElementById("finalStreakStat").textContent = state.bestStreak;
+      document.getElementById("finalTimeStat").textContent = formatTime(state.elapsedSeconds);
+      document.getElementById("finalSummaryText").textContent =
+        `Congratulations! You earned the rank of ${rank} with ${correct} out of ${total} correct answers.`;
+
+      // Populate full review list
+      const reviewContainer = document.getElementById("reviewListContainer");
+      reviewContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      state.activeQuestions.forEach((q, i) => {
+        const userAns = state.answers[q.id];
+        const isCorrect = userAns === q.correctIndex;
+        const userText = userAns !== undefined
+          ? `${letters[userAns]}) ${q.options[userAns]}`
+          : "Not answered yet";
+
+        const item = document.createElement("div");
+        item.className = `p-4 rounded-2xl border ${
+          isCorrect
+            ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60"
+            : "bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/60"
+        }`;
+
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${q.unitName}</span>
+            <span class="text-xs font-bold ${isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}">
+              ${isCorrect ? "✓ Correct" : "✗ Review Needed"}
+            </span>
+          </div>
+          <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-2">${i + 1}. ${q.question}</p>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+            <span class="font-semibold">Your Answer:</span> ${userText}
+          </p>
+          <p class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 mt-0.5">
+            <span class="font-semibold">Correct Answer:</span> ${letters[q.correctIndex]}) ${q.options[q.correctIndex]}
+          </p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 italic">${q.explanation}</p>
+        `;
+        reviewContainer.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & SYSTEM CONTROLS
+    // =========================================================================
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        playTone("click");
+        state.currentIndex -= 1;
+        renderCurrentQuestion();
+        saveState();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      playTone("click");
+      if (state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+        saveState();
+      } else {
+        showResultsScreen();
+      }
+    });
+
+    document.getElementById("finishBtn").addEventListener("click", showResultsScreen);
+
+    // Hint Button
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      playTone("click");
+      document.getElementById("hintBox").classList.toggle("hidden");
+    });
+
+    // Flag / Bookmark Button
+    document.getElementById("bookmarkBtn").addEventListener("click", () => {
+      playTone("click");
+      const q = state.activeQuestions[state.currentIndex];
+      if (state.flagged[q.id]) {
+        delete state.flagged[q.id];
+        showToast("Flag removed from question.");
+      } else {
+        state.flagged[q.id] = true;
+        showToast("Question flagged for later review!");
+      }
+      saveState();
+      renderCurrentQuestion();
+    });
+
+    // System 1: Timer Pause / Resume
+    document.getElementById("toggleTimerBtn").addEventListener("click", () => {
+      state.timerRunning = !state.timerRunning;
+      showToast(state.timerRunning ? "Flight timer resumed." : "Flight timer paused.");
+    });
+
+    // System 2: Sound FX Toggle
+    document.getElementById("toggleSoundBtn").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById("soundIcon").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.querySelector("#toggleSoundBtn span:last-child").textContent = state.soundEnabled ? "Sound On" : "Muted";
+      if (state.soundEnabled) playTone("click");
+      saveState();
+    });
+
+    // System 3: Pilot Flight Manual Modal
+    const glossaryModal = document.getElementById("glossaryModal");
+    document.getElementById("openGlossaryBtn").addEventListener("click", () => {
+      playTone("click");
+      glossaryModal.classList.remove("hidden");
+    });
+    document.getElementById("closeGlossaryBtn").addEventListener("click", () => {
+      glossaryModal.classList.add("hidden");
+    });
+    glossaryModal.addEventListener("click", (e) => {
+      if (e.target === glossaryModal) glossaryModal.classList.add("hidden");
+    });
+
+    // System 4: Theme Switcher
+    document.getElementById("toggleThemeBtn").addEventListener("click", () => {
+      playTone("click");
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+    });
+
+    // System 5: Unit Filter, Shuffle & Reset
+    document.getElementById("unitFilter").addEventListener("change", (e) => {
+      const val = e.target.value;
+      state.selectedUnit = val;
+      if (val === "all") {
+        state.activeQuestions = [...ALL_QUESTIONS];
+      } else {
+        const unitNum = Number(val);
+        state.activeQuestions = ALL_QUESTIONS.filter(q => q.unit === unitNum);
+      }
+      state.currentIndex = 0;
+      document.getElementById("resultsScreen").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.remove("hidden");
+      renderCurrentQuestion();
+      showToast(val === "all" ? "Showing all 20 questions." : `Filtered to Unit ${val}.`);
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      playTone("click");
+      const arr = [...state.activeQuestions];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.activeQuestions = arr;
+      state.currentIndex = 0;
+      document.getElementById("resultsScreen").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.remove("hidden");
+      renderCurrentQuestion();
+      showToast("Questions shuffled!");
+    });
+
+    function resetAllProgress() {
+      playTone("click");
+      state.answers = {};
+      state.flagged = {};
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.elapsedSeconds = 0;
+      state.currentIndex = 0;
+      state.selectedUnit = "all";
+      state.activeQuestions = [...ALL_QUESTIONS];
+      document.getElementById("unitFilter").value = "all";
+      document.getElementById("timerDisplay").textContent = "00:00";
+      document.getElementById("resultsScreen").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.remove("hidden");
+      saveState();
+      renderCurrentQuestion();
+      showToast("Flight quiz reset. Ready for takeoff!");
+    }
+
+    document.getElementById("resetQuizBtn").addEventListener("click", resetAllProgress);
+    document.getElementById("restartFromResultsBtn").addEventListener("click", resetAllProgress);
+
+    // Practice Missed Questions from Results Screen
+    document.getElementById("reviewIncorrectBtn").addEventListener("click", () => {
+      const missed = ALL_QUESTIONS.filter(q => state.answers[q.id] !== q.correctIndex);
+      if (missed.length === 0) {
+        showToast("Amazing! You didn't miss any questions.");
+        return;
+      }
+      missed.forEach(q => delete state.answers[q.id]);
+      state.activeQuestions = missed;
+      state.currentIndex = 0;
+      document.getElementById("resultsScreen").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.remove("hidden");
+      renderCurrentQuestion();
+      showToast(`Practicing ${missed.length} question(s) you missed.`);
+    });
+
+    // Copy Score Report using document.execCommand('copy')
+    document.getElementById("copyReportBtn").addEventListener("click", () => {
+      const total = state.activeQuestions.length;
+      const correct = state.activeQuestions.filter(q => state.answers[q.id] === q.correctIndex).length;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const rank = getPilotRank(correct, total);
+      const report = `Civil Aviation Career Path Quiz Report\nScore: ${correct}/${total} (${pct}%)\nPilot Rank: ${rank}\nBest Streak: ${state.bestStreak}\nFlight Time: ${formatTime(state.elapsedSeconds)}`;
+
+      const tempArea = document.createElement("textarea");
+      tempArea.value = report;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Score report copied to clipboard!");
+      } catch (err) {
+        showToast("Unable to copy report.");
+      }
+      document.body.removeChild(tempArea);
+    });
+
+    // Populate Glossary Content on Load
+    function initGlossary() {
+      const container = document.getElementById("glossaryContent");
+      GLOSSARY_ITEMS.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700";
+        card.innerHTML = `
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-300">${item.unit}</span>
+            <h4 class="font-bold text-sm text-slate-900 dark:text-white">${item.term}</h4>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.def}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedState();
+      applyTheme();
+      document.getElementById("timerDisplay").textContent = formatTime(state.elapsedSeconds);
+      document.getElementById("soundIcon").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.querySelector("#toggleSoundBtn span:last-child").textContent = state.soundEnabled ? "Sound On" : "Muted";
+      initGlossary();
+      renderCurrentQuestion();
+    });
+  </script>
+</body>
+</html>
